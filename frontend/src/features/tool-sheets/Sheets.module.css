@@ -1,0 +1,478 @@
+﻿.sheetLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.45rem;
+  padding: 0.5rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.sheetLinks a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.25rem;
+  padding: 0.38rem 0.75rem;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+
+.sheetLinks a:first-child {
+  color: var(--primary-dark);
+  background: var(--primary-soft);
+}
+
+.sheetLinks a:hover {
+  color: var(--primary-dark);
+  background: var(--primary-soft);
+  text-decoration: none;
+}
+
+.sheetActions {
+  margin-bottom: 1rem;
+}
+
+.sheetActions:empty {
+  display: none;
+}
+
+.editorTools {
+  margin-top: 1.1rem;
+  border-top: 1px solid var(--border);
+}
+
+.editorToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.65rem;
+  padding-block: 0.85rem;
+}
+
+.editorToolbar label {
+  width: min(100%, 20rem);
+  margin-inline-end: auto;
+}
+
+.toolSearch {
+  position: relative;
+  display: block;
+}
+
+.toolSearch svg {
+  position: absolute;
+  inset: 50% auto auto 0.8rem;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.toolSearch input {
+  padding-inline-start: 2.3rem;
+}
+
+.tableHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  padding-block: 0.95rem 0;
+}
+
+.tableHeading h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  color: var(--text);
+  font-size: 0.96rem;
+}
+
+.tableHeading h3 svg {
+  color: var(--primary);
+}
+
+.tableHeading span,
+.tableHint {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.tableHint {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.65rem 0 0.8rem;
+}
+
+.document {
+  font-family: 'Times New Roman', serif;
+  border: 1.5px solid #254669;
+  background: white;
+  margin-bottom: 1rem;
+}
+
+.title {
+  display: grid;
+  grid-template-columns: minmax(95px, 1fr) minmax(150px, 3fr) minmax(90px, 1fr);
+  gap: 0.5rem;
+  align-items: center;
+  border-bottom: 1px solid #254669;
+  padding: 0.5rem;
+  text-align: center;
+}
+
+.title img {
+  width: 100%;
+  max-width: 144px;
+}
+
+.title h2 {
+  margin: 0.2rem 0;
+  font-size: 1.1rem;
+}
+
+.documentBranding {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.documentBranding small {
+  font-size: 0.9em;
+}
+
+.operatorBranding {
+  margin-bottom: 0.8rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.meta {
+  padding: 0.35rem;
+}
+
+.signs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: #254669;
+  border-block: 1px solid #254669;
+  text-align: center;
+}
+
+.signs > div {
+  background: #e3ebf7;
+  padding: 0.45rem;
+}
+
+.note {
+  display: flex;
+  gap: 1rem;
+  align-items: start;
+  padding: 0.55rem;
+  border-top: 1px solid #254669;
+}
+
+.note > p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+@media screen {
+  .document {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: inherit;
+    background: var(--surface);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  .title {
+    grid-template-columns: minmax(7rem, 1fr) minmax(0, 3fr) minmax(8rem, 1fr);
+    min-width: 0;
+    padding: 1.25rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-alt);
+  }
+
+  .title h2 {
+    margin: 0.3rem 0;
+    font-size: clamp(1rem, 2vw, 1.32rem);
+  }
+
+  .title small,
+  .title strong {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .title > div {
+    overflow-wrap: anywhere;
+  }
+
+  .documentCode {
+    justify-self: end;
+    padding: 0.5rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 0.8rem;
+    text-align: end;
+  }
+
+  .documentCode b {
+    color: var(--text);
+    font-size: 0.88rem;
+  }
+
+  .meta {
+    padding: 1rem;
+  }
+
+  .signs {
+    gap: 0;
+    margin: 0 1rem 0.35rem;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    overflow: hidden;
+    background: var(--surface-alt);
+    text-align: start;
+  }
+
+  .signs > div {
+    display: grid;
+    align-content: start;
+    gap: 0.2rem;
+    padding: 0.75rem 0.85rem;
+    overflow-wrap: anywhere;
+    background: var(--surface-alt);
+  }
+
+  .signature + .signature {
+    border-inline-start: 1px solid var(--border);
+  }
+
+  .signature b,
+  .signature small {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .document > :is(.tableHeading, .tableHint) {
+    margin-inline: 1rem;
+  }
+
+  .document .sheetScroll {
+    margin: 0 1rem 1rem;
+  }
+
+  .note {
+    padding: 0.85rem 1rem;
+    border-color: var(--border);
+    overflow-wrap: anywhere;
+    background: var(--surface-alt);
+  }
+
+  .note b {
+    flex: none;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .sheetScroll {
+    max-height: 29rem;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    overflow: auto;
+  }
+
+  .sheetScroll:not(:has(tbody tr:not(.placeholderRow))) {
+    display: none;
+  }
+
+  .sheetGrid {
+    border-collapse: separate;
+    border-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sheetGrid :is(th, td) {
+    border: 0;
+    border-inline-end: 1px solid var(--border);
+    border-block-end: 1px solid var(--border);
+  }
+
+  .sheetGrid :is(th, td):last-child {
+    border-inline-end: 0;
+  }
+
+  .sheetGrid tr:last-child td {
+    border-block-end: 0;
+  }
+
+  .sheetGrid thead th {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    padding: 0.6rem 0.5rem;
+    background: var(--surface-alt);
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .sheetGrid tr > :first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    width: 2.5rem;
+    min-width: 2.5rem;
+    background: var(--surface-alt);
+    color: var(--muted);
+    font-weight: 650;
+  }
+
+  .sheetGrid thead tr > :first-child {
+    z-index: 2;
+  }
+
+  .sheetGrid tbody tr:nth-child(even) {
+    background: var(--surface-alt);
+  }
+
+  .sheetGrid tbody tr:hover {
+    background: var(--primary-soft);
+  }
+
+  .sheetGrid .placeholderRow {
+    display: none;
+  }
+
+  .sheetGrid :global(.sheet-code) {
+    color: var(--primary-dark);
+  }
+
+  .editableGrid :is(input, select):not([type='checkbox']) {
+    width: 100%;
+    min-width: 4.1rem;
+    min-height: 2.25rem;
+    padding: 0.35rem 0.45rem;
+    border-radius: 6px;
+  }
+
+  .editableGrid select {
+    min-width: 7.5rem;
+  }
+
+  .editableGrid input[type='checkbox'] {
+    accent-color: var(--primary);
+  }
+
+  .editableGrid .removeTool {
+    margin-inline: auto;
+    color: #ae3438;
+  }
+
+  @media (max-width: 640px) {
+    .title {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+      gap: 0.7rem;
+    }
+
+    .title img {
+      width: 8rem;
+    }
+
+    .documentCode {
+      justify-self: center;
+      text-align: center;
+    }
+
+    .meta {
+      padding: 0.75rem;
+    }
+
+    .signs {
+      grid-template-columns: minmax(0, 1fr);
+      margin-inline: 0.75rem;
+    }
+
+    .signs > div {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .signature + .signature {
+      border-inline-start: 0;
+      border-block-start: 1px solid var(--border);
+    }
+
+    .signature small {
+      grid-column: 2;
+    }
+
+    .document > :is(.tableHeading, .tableHint),
+    .document .sheetScroll {
+      margin-inline: 0.75rem;
+    }
+
+    .note {
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+  }
+}
+
+@media print {
+  .title {
+    padding: 2px;
+  }
+
+  .title h2 {
+    font-size: 10pt;
+  }
+
+  .title img {
+    width: 70px;
+  }
+
+  .operatorBranding {
+    margin-bottom: 3pt;
+    color: inherit;
+    font-size: 7.5pt;
+  }
+
+  .signs > div,
+  .meta {
+    padding: 2px;
+  }
+
+  .note {
+    padding: 2px;
+  }
+
+  .meta dl {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  .meta dl > div {
+    padding: 2px;
+  }
+
+  .meta dt,
+  .meta dd {
+    font-size: 7pt;
+  }
+}

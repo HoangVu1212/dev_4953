@@ -1,0 +1,318 @@
+﻿.reportFilters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.85rem 1rem;
+  margin-bottom: 1.25rem;
+  padding: 0.95rem 1.125rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.filterHeading {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  gap: 0.625rem;
+  flex: 1 0 10rem;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.filterIcon,
+.metricIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 10px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.reportFilters > label {
+  min-width: 0;
+}
+
+.reportFilters select {
+  min-width: 7rem;
+}
+
+.metrics,
+.operations,
+.charts {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1rem 1.125rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.metric:hover {
+  border-color: var(--primary);
+  color: var(--text);
+  text-decoration: none;
+  box-shadow: var(--shadow);
+}
+
+.metricTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.metricArrow {
+  flex: none;
+  color: var(--muted);
+}
+
+.metric[data-tone='blue'] .metricIcon {
+  background: #e8eff9;
+  color: #345c82;
+}
+
+.metric[data-tone='slate'] .metricIcon {
+  background: #eaf0f5;
+  color: #455b70;
+}
+
+.metric[data-tone='amber'] .metricIcon {
+  background: #fdf0d9;
+  color: #865713;
+}
+
+.metricLabel,
+.metricDetail {
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.metricLabel {
+  font-weight: 650;
+}
+
+.metric strong {
+  margin: 0.18rem 0 0.26rem;
+  font-size: clamp(1.7rem, 3vw, 2.2rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+  letter-spacing: -0.035em;
+}
+
+.operations:has(> section:nth-child(2)) {
+  grid-template-columns: minmax(0, 1.6fr) minmax(17rem, 1fr);
+}
+
+.charts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+}
+
+.operations > section,
+.charts > section {
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.chartScroll {
+  max-height: 19rem;
+  overflow-y: auto;
+}
+
+.panelLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin: 0 0 1.125rem;
+}
+
+.totals > div {
+  min-width: 0;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-alt);
+}
+
+.totals dt {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.totals dt svg {
+  flex: none;
+  color: var(--primary);
+}
+
+.totals dd {
+  margin: 0.18rem 0 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  font-size: 1.22rem;
+  font-weight: 700;
+}
+
+.alertList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alertList li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.alertList li:first-child {
+  padding-top: 0.15rem;
+}
+
+.alertList li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0.15rem;
+}
+
+.alertList li > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.alertList a {
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.alertList small {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.attention {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1rem;
+  margin-bottom: 1.25rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.attentionTitle,
+.attention a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.875rem;
+}
+
+.attentionTitle {
+  font-weight: 700;
+  margin-inline-end: 0.3rem;
+}
+
+.attentionTitle svg {
+  color: var(--primary);
+}
+
+.attention a {
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+}
+
+@media (max-width: 1120px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 920px) {
+  .operations:has(> section:nth-child(2)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 620px) {
+  .reportFilters {
+    padding: 0.85rem;
+  }
+
+  .reportFilters > label {
+    flex: 1 1 7.5rem;
+  }
+
+  .filterHeading,
+  .attentionTitle {
+    flex-basis: 100%;
+  }
+
+  .metric {
+    padding: 0.8rem;
+  }
+
+  .metricIcon {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .metricIcon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .totals > div {
+    padding: 0.55rem;
+  }
+
+  .totals dt {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .metric {
+    transition: none;
+  }
+}

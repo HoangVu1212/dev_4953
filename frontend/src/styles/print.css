@@ -1,0 +1,92 @@
+@page {
+  size: A4 landscape;
+  margin: 8mm;
+}
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #fff !important;
+    margin: 0;
+    color: #111;
+    font-size: 10pt;
+  }
+  .page-heading,
+  .pager {
+    display: none;
+  }
+  .panel {
+    box-shadow: none;
+    border: 0;
+    margin: 0;
+  }
+  .panel-body {
+    padding: 0;
+  }
+  .panel::before,
+  .panel::after {
+    display: none;
+  }
+  .table-scroll,
+  .sheet-scroll {
+    overflow: visible !important;
+    border: 0;
+    border-radius: 0;
+  }
+  .sheet-doc,
+  .sheet-doc * {
+    font-family: 'Times New Roman', serif;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .sheet-doc {
+    width: 100%;
+    font-size: 7.5pt;
+  }
+  .sheet-doc th,
+  .sheet-doc td {
+    padding: 2px !important;
+    overflow-wrap: anywhere;
+  }
+  .sheet-doc table {
+    width: 100%;
+    table-layout: fixed;
+    min-width: 0 !important;
+  }
+  .sheet-doc thead {
+    display: table-header-group;
+  }
+  .sheet-doc tr {
+    break-inside: avoid;
+  }
+  .sheet-doc .definition > div {
+    border: 1px solid #c9d0d8;
+    border-radius: 0;
+    background: white;
+  }
+  .sheet-doc .sheet-grid :is(th, td) {
+    border: 1px solid #405972;
+  }
+  .sheet-doc .sheet-grid th {
+    background: #fff0b5;
+  }
+  .sheet-doc td.sheet-code {
+    min-width: 0;
+  }
+  .sheet-doc .sheet-grid td {
+    height: auto;
+    min-height: 0;
+  }
+  .sheet-doc .sheet-grid th {
+    font-size: 6.7pt;
+  }
+  .operator-print .data-table,
+  .operator-print .data-table th,
+  .operator-print .data-table td {
+    font-size: 7pt;
+    min-width: 0;
+    white-space: normal;
+  }
+}

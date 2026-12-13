@@ -1,0 +1,34 @@
+{
+  "name": "frontend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^4.1.0",
+    "@reduxjs/toolkit": "^2.7.0",
+    "lucide-react": "^0.511.0",
+    "react": "^19",
+    "react-dom": "^19",
+    "react-hook-form": "^7",
+    "react-redux": "^9",
+    "react-router-dom": "^7",
+    "recharts": "^2.15.0",
+    "socket.io-client": "^4",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16",
+    "@testing-library/user-event": "^14",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^4.4.0",
+    "jsdom": "^26",
+    "vite": "^6.3.0",
+    "vitest": "^3"
+  }
+}

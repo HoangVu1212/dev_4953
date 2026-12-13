@@ -1,0 +1,111 @@
+.summary {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  align-items: end;
+  gap: 0.85rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.version {
+  max-width: 16rem;
+}
+
+.progress {
+  display: grid;
+  align-content: center;
+  align-self: stretch;
+  gap: 0.45rem;
+  padding: 0.58rem 0.78rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-alt);
+}
+
+.progress > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.progress span {
+  color: var(--muted);
+}
+
+.progress progress {
+  width: 100%;
+  height: 0.45rem;
+  accent-color: var(--primary);
+}
+
+.pipeline {
+  display: flex;
+  align-items: stretch;
+  gap: 0.6rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0.55rem;
+}
+
+.stage {
+  flex: 1 0 10.75rem;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 0.42rem;
+  min-height: 7.2rem;
+  padding: 0.67rem 0.75rem;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-alt);
+  scroll-snap-align: start;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.stage[data-status='IN_PROGRESS'] {
+  border-top-color: #3d6eac;
+}
+
+.stage[data-status='DONE'] {
+  border-top-color: var(--primary);
+}
+
+.stageMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--muted);
+}
+
+.position {
+  display: grid;
+  min-width: 1.58rem;
+  min-height: 1.5rem;
+  place-content: center;
+  padding-inline: 0.25rem;
+  border-radius: 5px;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stageSelect {
+  width: max-content;
+  min-width: 9rem;
+}
+
+@media (max-width: 660px) {
+  .summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .version {
+    max-width: none;
+  }
+}
