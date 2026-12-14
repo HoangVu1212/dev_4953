@@ -4,6 +4,7 @@ import {
   Archive,
   ArrowLeft,
   BadgeCheck,
+  Building2,
   ContactRound,
   KeyRound,
   LockKeyhole,
@@ -11,6 +12,8 @@ import {
   Mail,
   MailCheck,
   Pencil,
+  Phone,
+  ShieldOff,
   ShieldCheck,
   UserPlus,
   UsersRound,
@@ -20,7 +23,6 @@ import { useCommandMutation, useReadQuery, type Command, type Row } from '../../
 import { Form, type Field } from '../../shared/form';
 import {
   Action,
-  Definition,
   ErrorState,
   ListTable,
   Loading,
@@ -46,6 +48,12 @@ const contactFields: Field[] = [
   { key: 'department', label: 'Bộ phận' },
 ];
 const notesField: Field = { key: 'notes', label: 'Ghi chú', type: 'textarea' };
+const profileFields = [
+  { key: 'employeeCode', label: 'Mã nhân viên', icon: ContactRound },
+  { key: 'department', label: 'Bộ phận', icon: Building2 },
+  { key: 'email', label: 'Email', icon: Mail },
+  { key: 'phone', label: 'Số điện thoại', icon: Phone },
+] as const;
 type QuickAction = 'lock' | 'unlock' | 'enable' | 'archive' | 'resend';
 const actions = {
   lock: { label: 'Khóa tài khoản', done: 'Đã khóa tài khoản.', icon: LockKeyhole },
@@ -425,30 +433,40 @@ export function UserDetail() {
     invalidate: ['Users'],
   });
   const notify = (data: unknown) => setDelivery(text((data as Row).emailDelivery));
+  const name = text(user.name, 'Tài khoản');
+  const nameParts = name.trim().split(/\s+/);
+  const initials = [nameParts[0], nameParts.length > 1 ? nameParts.at(-1) : '']
+    .map((part) => part?.charAt(0))
+    .join('')
+    .toLocaleUpperCase('vi-VN');
+  const currentRole = text(user.role, '');
+  const statusAction =
+    user.status === 'ACTIVE' ? actions.lock : user.status === 'DISABLED' ? actions.enable : actions.unlock;
+  const StatusIcon = statusAction.icon;
   return (
-    <>
-      <AccountHeader
-        icon={ContactRound}
-        title={text(user.name)}
-        description={
-          <>
-            <span>
-              {text(user.employeeCode)} · {text(user.email)}
-            </span>
-            <Status value={user.status} />
-          </>
-        }
-        actions={
-          <>
-            <RouteButton to="/users">
-              <ArrowLeft size={16} /> Tài khoản
-            </RouteButton>
-            <RouteButton to={'/users/' + id + '/edit'} primary>
-              <Pencil size={16} /> Sửa thông tin
-            </RouteButton>
-          </>
-        }
-      />
+    <div className={styles.detailPage}>
+      <Link className={styles.detailBack} to="/users">
+        <ArrowLeft size={17} aria-hidden="true" /> Danh sách tài khoản
+      </Link>
+      <header className={styles.detailHero}>
+        <div className={styles.detailIdentity}>
+          <span className={styles.detailAvatar} aria-hidden="true">
+            {initials}
+          </span>
+          <div className={styles.detailTitle}>
+            <h1>{name}</h1>
+            <div className={styles.detailBadges}>
+              <Status value={user.status} />
+              <span className={styles.role} data-role={currentRole}>
+                {labels[currentRole] ?? text(user.role)}
+              </span>
+            </div>
+          </div>
+        </div>
+        <RouteButton to={'/users/' + id + '/edit'} primary>
+          <Pencil size={16} aria-hidden="true" /> Sửa thông tin
+        </RouteButton>
+      </header>
       <div className={styles.detailGrid}>
         <Panel
           title={
@@ -457,14 +475,23 @@ export function UserDetail() {
             </>
           }
         >
-          <Definition
-            row={{ ...user, role: labels[text(user.role)], status: labels[text(user.status)] }}
-            fields={[
-              ...[...contactFields, notesField].map((f) => [f.key, f.label] as [string, string]),
-              ['role', 'Vai trò'],
-              ['status', 'Trạng thái'],
-            ]}
-          />
+          <dl className={styles.profileDetails}>
+            {profileFields.map(({ key, label, icon: Icon }) => (
+              <div key={key} className={styles.profileField}>
+                <dt>
+                  <span className={styles.profileIcon} aria-hidden="true">
+                    <Icon size={18} />
+                  </span>
+                  {label}
+                </dt>
+                <dd>{text(user[key])}</dd>
+              </div>
+            ))}
+            <div className={styles.profileNotes}>
+              <dt>Ghi chú</dt>
+              <dd>{text(user.notes, 'Chưa có ghi chú')}</dd>
+            </div>
+          </dl>
         </Panel>
         <Panel
           title={
@@ -474,76 +501,87 @@ export function UserDetail() {
           }
         >
           {id !== self?._id && (
-            <div className={`actions ${styles.permissions}`}>
-              <select
-                aria-label="Vai trò tài khoản"
-                value={role || text(user.role)}
-                onChange={(e) => setRole(e.target.value)}
-              >
-                {options(roles).map((o) => (
-                  <option value={o.value} key={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-              {role && role !== user.role && (
-                <Action
-                  command={command('/role', 'PATCH', { role })}
-                  confirm="Thay đổi vai trò và thu hồi các phiên đang hoạt động?"
-                  onSuccess={() => setRole('')}
-                >
-                  Đổi vai trò
-                </Action>
-              )}
-              {user.status !== 'PENDING_ACTIVATION' && (
-                <Action
-                  command={command('/status', 'PATCH', {
-                    status: user.status === 'ACTIVE' ? 'LOCKED' : 'ACTIVE',
-                  })}
-                  confirm="Cập nhật trạng thái truy cập tài khoản?"
-                >
-                  {user.status === 'ACTIVE'
-                    ? 'Khóa'
-                    : user.status === 'DISABLED'
-                      ? 'Kích hoạt lại'
-                      : 'Mở khóa'}
-                </Action>
-              )}
-              {user.status !== 'DISABLED' && (
-                <Action
-                  command={command('', 'DELETE')}
-                  danger
-                  confirm="Chuyển tài khoản sang trạng thái Vô hiệu hóa và thu hồi các phiên đăng nhập?"
-                >
-                  Lưu trữ
-                </Action>
-              )}
-            </div>
+            <>
+              <div className={styles.accessGroup}>
+                <div className={styles.roleControl}>
+                  <label htmlFor="detail-role">Vai trò tài khoản</label>
+                  <div className="actions">
+                    <select
+                      id="detail-role"
+                      value={role || currentRole}
+                      onChange={(e) => setRole(e.target.value)}
+                    >
+                      {options(roles).map((o) => (
+                        <option value={o.value} key={o.value}>
+                          {o.label}
+                        </option>
+                      ))}
+                    </select>
+                    {role && role !== user.role && (
+                      <Action
+                        command={command('/role', 'PATCH', { role })}
+                        confirm="Thay đổi vai trò và thu hồi các phiên đang hoạt động?"
+                        onSuccess={() => setRole('')}
+                      >
+                        Đổi vai trò
+                      </Action>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <div className={styles.accessGroup}>
+                <h3>Trạng thái tài khoản</h3>
+                <div className="actions">
+                  {user.status !== 'PENDING_ACTIVATION' && (
+                    <Action
+                      command={command('/status', 'PATCH', {
+                        status: user.status === 'ACTIVE' ? 'LOCKED' : 'ACTIVE',
+                      })}
+                      confirm="Cập nhật trạng thái truy cập tài khoản?"
+                    >
+                      <StatusIcon size={16} aria-hidden="true" /> {statusAction.label}
+                    </Action>
+                  )}
+                  {user.status !== 'DISABLED' && (
+                    <Action
+                      command={command('', 'DELETE')}
+                      danger
+                      confirm="Chuyển tài khoản sang trạng thái Vô hiệu hóa và thu hồi các phiên đăng nhập?"
+                    >
+                      <Archive size={16} aria-hidden="true" /> Lưu trữ
+                    </Action>
+                  )}
+                </div>
+              </div>
+            </>
           )}
-          <div className={`actions ${styles.securityActions}`}>
-            {user.status === 'ACTIVE' && (
+          <div className={styles.accessGroup}>
+            <h3>Mật khẩu và phiên đăng nhập</h3>
+            <div className="actions">
+              {user.status === 'ACTIVE' && (
+                <Action
+                  command={command('/reset-password')}
+                  confirm="Gửi liên kết đặt lại mật khẩu đến nhân viên?"
+                  onSuccess={notify}
+                >
+                  <KeyRound size={16} aria-hidden="true" /> Đặt lại mật khẩu
+                </Action>
+              )}
+              {user.status === 'PENDING_ACTIVATION' && (
+                <Action command={command('/resend-activation')} onSuccess={notify}>
+                  <MailCheck size={16} aria-hidden="true" /> Gửi lại kích hoạt
+                </Action>
+              )}
               <Action
-                command={command('/reset-password')}
-                confirm="Gửi liên kết đặt lại mật khẩu đến nhân viên?"
-                onSuccess={notify}
+                command={command('/revoke-sessions')}
+                confirm="Kết thúc mọi phiên đăng nhập của tài khoản này?"
+                onSuccess={() => {
+                  if (id === self?._id) navigate('/login');
+                }}
               >
-                Đặt lại mật khẩu
+                <ShieldOff size={16} aria-hidden="true" /> Thu hồi phiên
               </Action>
-            )}
-            {user.status === 'PENDING_ACTIVATION' && (
-              <Action command={command('/resend-activation')} onSuccess={notify}>
-                Gửi lại kích hoạt
-              </Action>
-            )}
-            <Action
-              command={command('/revoke-sessions')}
-              confirm="Kết thúc mọi phiên đăng nhập của tài khoản này?"
-              onSuccess={() => {
-                if (id === self?._id) navigate('/login');
-              }}
-            >
-              Thu hồi phiên
-            </Action>
+            </div>
           </div>
           {delivery && (
             <div className={'feedback ' + (delivery === 'SENT' ? 'success' : 'failure')}>
@@ -556,6 +594,6 @@ export function UserDetail() {
           )}
         </Panel>
       </div>
-    </>
+    </div>
   );
 }

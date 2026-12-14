@@ -277,20 +277,167 @@
   flex: none;
 }
 
+.detailPage {
+  width: min(100%, 79rem);
+  margin-inline: auto;
+}
+
+.detailBack {
+  display: inline-flex;
+  min-height: 2.2rem;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.65rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.detailBack:hover {
+  color: var(--primary-dark);
+  text-decoration: underline;
+}
+
+.detailHero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem 1.25rem;
+  margin-bottom: 1.15rem;
+  padding: clamp(1rem, 3vw, 1.8rem);
+  border: 1px solid #cfe4e2;
+  border-radius: 16px;
+  background: linear-gradient(110deg, var(--surface) 44%, #eaf7f4);
+  box-shadow: var(--shadow);
+}
+
+.detailIdentity {
+  display: flex;
+  flex: 1 1 22rem;
+  min-width: 0;
+  align-items: center;
+  gap: 1rem;
+}
+
+.detailAvatar {
+  display: grid;
+  flex: 0 0 4.5rem;
+  width: 4.5rem;
+  height: 4.5rem;
+  place-items: center;
+  border: 1px solid #c2e2dc;
+  border-radius: 15px;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  font-size: 1.45rem;
+  font-weight: 750;
+  letter-spacing: 0.01em;
+}
+
+.detailTitle {
+  min-width: 0;
+}
+
+.detailTitle h1 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.detailBadges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.55rem;
+  margin-top: 0.48rem;
+}
+
 .detailGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
   gap: 0 1.1rem;
+  align-items: start;
 }
 
-.permissions select {
-  width: min(100%, 13rem);
+.profileDetails {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr));
+  gap: 0.65rem;
+  margin: 0;
 }
 
-.securityActions {
-  margin-top: 0.85rem;
-  padding-top: 0.85rem;
+.profileField {
+  position: relative;
+  min-width: 0;
+  min-height: 4.35rem;
+  padding: 0.7rem 0.65rem 0.7rem 3.5rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-alt);
+}
+
+.profileIcon {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.65rem;
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--primary-dark);
+}
+
+.profileDetails dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.profileDetails dd {
+  margin: 0.16rem 0 0;
+  font-size: 0.93rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.profileNotes {
+  grid-column: 1 / -1;
+  margin-top: 0.4rem;
+  padding-top: 0.78rem;
   border-top: 1px solid var(--border);
+}
+
+.profileNotes dd {
+  color: var(--muted);
+  font-weight: 400;
+  white-space: pre-wrap;
+}
+
+.accessGroup + .accessGroup {
+  margin-top: 0.92rem;
+  padding-top: 0.92rem;
+  border-top: 1px solid var(--border);
+}
+
+.accessGroup h3,
+.roleControl label {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.roleControl select {
+  flex: 1 1 11rem;
+  width: auto;
+  max-width: 100%;
+}
+
+.accessGroup :global(.feedback) {
+  flex-basis: 100%;
+  margin-block: 0;
 }
 
 .importBar {
@@ -463,8 +610,13 @@
   }
 }
 
+@media (max-width: 1000px) {
+  .detailGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 700px) {
-  .detailGrid,
   .methodGrid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -475,6 +627,27 @@
 }
 
 @media (max-width: 470px) {
+  .detailIdentity {
+    align-items: flex-start;
+    gap: 0.7rem;
+  }
+
+  .detailAvatar {
+    flex-basis: 3.15rem;
+    width: 3.15rem;
+    height: 3.15rem;
+    border-radius: 11px;
+    font-size: 1.1rem;
+  }
+
+  .detailTitle h1 {
+    font-size: 1.5rem;
+  }
+
+  .detailHero > :global(.button) {
+    width: 100%;
+  }
+
   .headingIcon {
     flex-basis: 2.55rem;
     height: 2.55rem;

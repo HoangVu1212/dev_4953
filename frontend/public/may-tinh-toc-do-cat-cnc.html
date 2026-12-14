@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f6f9">
+  <title>Máy tính tốc độ cắt CNC</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: #f3f6f9; color: #162334; font: 1rem/1.5 Inter, "Segoe UI", system-ui, sans-serif; }
+    main { max-width: 74rem; margin-inline: auto; padding: clamp(1rem, 4vw, 2.75rem); }
+    h1 { margin: 0 0 1.2rem; font-size: clamp(1.5rem, 4vw, 2.4rem); line-height: 1.15; letter-spacing: -0.035em; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>MÁY TÍNH TỐC ĐỘ CẮT CNC</h1>
+    <cnc-cutting-calculator></cnc-cutting-calculator>
+  </main>
+  <script>
+var __defProp = Object.defineProperty;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
+(function() {
+  "use strict";
+  const INCH = 25.4;
+  const toolMaterials = [
+    "HSS",
+    "HSS-Co",
+    "Hợp kim không phủ",
+    "Phủ thép AlTiN/TiAlN",
+    "Phủ nhôm DLC/ZrN",
+    "Phủ thép tôi AlCrN/nACo"
+  ];
+  const workMaterials = {
+    aluminum: {
+      name: "Nhôm 6061, 7075",
+      mill: [90, 110, 300, 250, 400, 200],
+      drill: [60, 70, 150, 130, 200, 110],
+      kfz: 8e-3,
+      kfr: 0.022,
+      tap: 20,
+      kc: 700
+    },
+    copper: {
+      name: "Đồng, đồng thau",
+      mill: [45, 60, 150, 160, 220, 120],
+      drill: [40, 45, 100, 100, 130, 80],
+      kfz: 6e-3,
+      kfr: 0.018,
+      tap: 15,
+      kc: 1100
+    },
+    carbon: {
+      name: "Thép carbon S45C, CT3",
+      mill: [25, 32, 80, 150, 60, 130],
+      drill: [25, 30, 70, 100, 45, 80],
+      kfz: 5e-3,
+      kfr: 0.018,
+      tap: 12,
+      kc: 2e3
+    },
+    alloy: {
+      name: "Thép hợp kim SCM440, SKD11 ủ",
+      mill: [18, 24, 60, 110, 45, 110],
+      drill: [18, 22, 55, 80, 35, 70],
+      kfz: 45e-4,
+      kfr: 0.015,
+      tap: 8,
+      kc: 2300
+    },
+    hardened: {
+      name: "Thép tôi 45–55 HRC",
+      mill: [0, 8, 30, 50, 20, 70],
+      drill: [0, 6, 20, 30, 15, 40],
+      kfz: 25e-4,
+      kfr: 6e-3,
+      tap: 3,
+      kc: 3300
+    },
+    stainless: {
+      name: "Inox 304, 316",
+      mill: [12, 18, 50, 80, 40, 70],
+      drill: [10, 15, 35, 55, 30, 45],
+      kfz: 4e-3,
+      kfr: 0.012,
+      tap: 6,
+      kc: 2400
+    },
+    castIron: {
+      name: "Gang xám FC250",
+      mill: [20, 28, 80, 130, 60, 120],
+      drill: [22, 28, 80, 100, 60, 90],
+      kfz: 6e-3,
+      kfr: 0.022,
+      tap: 12,
+      kc: 1300
+    },
+    plastic: {
+      name: "Nhựa POM, MC",
+      mill: [80, 100, 200, 200, 300, 150],
+      drill: [50, 60, 100, 100, 130, 80],
+      kfz: 0.01,
+      kfr: 0.025,
+      tap: 15,
+      kc: 300
+    }
+  };
+  const millTypes = {
+    slot: { name: "Phay rãnh", ae: 1, ap: 0.5, vc: 0.85, fz: 0.8 },
+    side: { name: "Phay hông, phay thô", ae: 0.35, ap: 1, vc: 1, fz: 1 },
+    wall: { name: "Phay tinh thành", ae: 0.05, ap: 1.5, vc: 1.2, fz: 0.7 },
+    highSpeed: { name: "Phay xoắn ốc / tốc độ cao", ae: 0.1, ap: 2, vc: 1.35, fz: 1 },
+    face: { name: "Phay tinh mặt", ae: 0.6, ap: 0.05, vc: 1.15, fz: 0.7 },
+    ball: { name: "Phay 3D dao cầu", ae: 0.08, ap: 0.1, vc: 1.1, fz: 0.9 }
+  };
+  const tapMaterials = {
+    hss: { name: "HSS-E", vc: 1 },
+    pm: { name: "HSS-E PM phủ", vc: 1.4 },
+    carbide: { name: "Carbide", vc: 2 }
+  };
+  const tapTypes = {
+    point: "Mũi súng",
+    spiral: "Rãnh xoắn",
+    straight: "Rãnh thẳng",
+    form: "Taro nén"
+  };
+  const metric = (prefix, sizes) => sizes.map(([diameter, pitch]) => ({ label: `${prefix}${diameter}×${pitch}`, diameter, pitch }));
+  const inchThreads = (sizes) => sizes.map(([size, diameter, tpi]) => ({
+    label: `${size}-${tpi}`,
+    diameter: diameter * INCH,
+    pitch: INCH / tpi
+  }));
+  const pipeThreads = (prefix, sizes) => sizes.map(([size, diameter, tpi, pilot]) => ({
+    label: `${prefix} ${size} · ${tpi} TPI`,
+    diameter,
+    pitch: INCH / tpi,
+    pilot
+  }));
+  const threads = {
+    M: {
+      name: "M thô",
+      sizes: metric("M", [
+        [3, 0.5],
+        [4, 0.7],
+        [5, 0.8],
+        [6, 1],
+        [8, 1.25],
+        [10, 1.5],
+        [12, 1.75],
+        [14, 2],
+        [16, 2],
+        [18, 2.5],
+        [20, 2.5],
+        [22, 2.5],
+        [24, 3],
+        [27, 3],
+        [30, 3.5]
+      ])
+    },
+    MF: {
+      name: "MF · Ren mét mịn",
+      sizes: metric("M", [
+        [6, 0.75],
+        [8, 1],
+        [10, 1],
+        [10, 1.25],
+        [12, 1.25],
+        [12, 1.5],
+        [14, 1.5],
+        [16, 1.5],
+        [18, 1.5],
+        [20, 1.5],
+        [24, 2]
+      ])
+    },
+    UNC: {
+      name: "UNC · Ren inch thô",
+      sizes: inchThreads([
+        ["#4", 0.112, 40],
+        ["#6", 0.138, 32],
+        ["#8", 0.164, 32],
+        ["#10", 0.19, 24],
+        ["1/4", 0.25, 20],
+        ["5/16", 5 / 16, 18],
+        ["3/8", 3 / 8, 16],
+        ["7/16", 7 / 16, 14],
+        ["1/2", 0.5, 13],
+        ["5/8", 5 / 8, 11],
+        ["3/4", 3 / 4, 10],
+        ["1", 1, 8]
+      ])
+    },
+    UNF: {
+      name: "UNF · Ren inch mịn",
+      sizes: inchThreads([
+        ["#4", 0.112, 48],
+        ["#6", 0.138, 40],
+        ["#8", 0.164, 36],
+        ["#10", 0.19, 32],
+        ["1/4", 0.25, 28],
+        ["5/16", 5 / 16, 24],
+        ["3/8", 3 / 8, 24],
+        ["7/16", 7 / 16, 20],
+        ["1/2", 0.5, 20],
+        ["5/8", 5 / 8, 18],
+        ["3/4", 3 / 4, 16],
+        ["1", 1, 12]
+      ])
+    },
+    G: {
+      name: "G · Ren ống trụ",
+      sizes: pipeThreads("G", [
+        ["1/8", 9.728, 28, 8.8],
+        ["1/4", 13.157, 19, 11.8],
+        ["3/8", 16.662, 19, 15.25],
+        ["1/2", 20.955, 14, 19],
+        ["3/4", 26.441, 14, 24.5],
+        ["1", 33.249, 11, 30.75]
+      ])
+    },
+    NPT: {
+      name: "NPT · Ren ống côn",
+      sizes: pipeThreads("NPT", [
+        ["1/8", 10.287, 27, 8.6],
+        ["1/4", 13.716, 18, 11.1],
+        ["3/8", 17.145, 18, 14.7],
+        ["1/2", 21.336, 14, 17.9],
+        ["3/4", 26.67, 14, 23],
+        ["1", 33.401, 11.5, 29]
+      ])
+    }
+  };
+  const positive = (value) => Number.isFinite(value) && value > 0;
+  const speedFactor = (level) => 1 - (1 - level) * 0.5;
+  function spindle(vc, diameter, max, warnings) {
+    const target = 1e3 * vc / (Math.PI * diameter);
+    if (target > max) warnings.push(`S đã bị giới hạn theo mức ${max} vòng/phút. F được tính theo S thực tế.`);
+    return Math.min(Math.round(target), max);
+  }
+  function toolWarnings(work, tool) {
+    const warnings = [];
+    if (tool === 4 && !["aluminum", "copper", "plastic"].includes(work))
+      warnings.push("Lớp phủ dành cho nhôm không phù hợp với vật liệu phôi này.");
+    if ((tool === 3 || tool === 5) && work === "aluminum")
+      warnings.push(
+        "Phay hoặc khoan nhôm với lớp phủ dành cho thép dễ bám phoi. Cân nhắc dao không phủ hoặc DLC/ZrN."
+      );
+    if (work === "hardened" && tool !== 5) warnings.push("Thép tôi nên dùng lớp phủ chuyên cho thép tôi.");
+    return warnings;
+  }
+  function suggestedDepths(diameter, type, work) {
+    const operation = millTypes[type];
+    let ae = operation.ae * diameter;
+    let ap = operation.ap * diameter;
+    if (work === "hardened") {
+      ae = type === "slot" ? diameter : Math.min(ae, 0.08 * diameter);
+      ap = type === "slot" ? 0.1 * diameter : Math.min(ap, diameter);
+    }
+    if (type === "face") ap = Math.min(ap, 1);
+    return { ae, ap };
+  }
+  function calculateMill({
+    work,
+    tool,
+    max,
+    level,
+    d,
+    teeth,
+    type,
+    ae,
+    ap,
+    length
+  }) {
+    if (![d, ae, ap, length].every(positive))
+      return { warnings: ["Nhập đường kính D, ae, ap và chiều dài dao thò ra L lớn hơn 0."] };
+    if (!Number.isInteger(teeth) || teeth < 1 || teeth > 6)
+      return { warnings: ["Số me z phải là số nguyên từ 1 đến 6."] };
+    if (ae > d) return { warnings: ["Chiều rộng cắt ae không được lớn hơn đường kính dao D."] };
+    const material = workMaterials[work];
+    const baseSpeed = material.mill[tool];
+    if (!baseSpeed) return { warnings: ["Dao HSS không dùng để phay thép tôi theo bảng số liệu."] };
+    const warnings = toolWarnings(work, tool);
+    const operation = millTypes[type];
+    const ratio = length / d;
+    const [lengthVc, lengthFz] = ratio > 5 ? [0.6, 0.5] : ratio > 4 ? [0.75, 0.7] : ratio > 3 ? [0.9, 0.85] : [1, 1];
+    const effectiveD = type === "ball" && ap < d / 2 ? 2 * Math.sqrt(ap * (d - ap)) : d;
+    const targetVc = baseSpeed * operation.vc * lengthVc * speedFactor(level);
+    const speed = spindle(targetVc, effectiveD, max, warnings);
+    const thinning = (type === "side" || type === "highSpeed") && ae < d / 2 ? Math.min(2, d / (2 * Math.sqrt(ae * (d - ae)))) : 1;
+    const fz = material.kfz * Math.min(d, 20) * operation.fz * lengthFz * level * (tool < 2 ? 0.8 : 1) * thinning;
+    const feed = speed * teeth * fz;
+    const q = ae * ap * feed / 1e3;
+    const power = q * material.kc / 6e4 / 0.8;
+    if (ratio > 4) warnings.push("L/D > 4. Dao thò dài, hệ số giảm Vc và fz đã được áp dụng.");
+    if (type === "slot" && ap > d) warnings.push("Phay rãnh có ap > D. Cân nhắc chia thành nhiều lớp cắt.");
+    if (type === "slot" && teeth > 4) warnings.push("Phay rãnh với hơn 4 me có thể khó thoát phoi.");
+    if (type === "face" && ap > 1) warnings.push("Phay tinh mặt có ap lớn hơn mức gợi ý tối đa 1 mm.");
+    if (work === "hardened" && type === "slot" && (ae !== d || ap > 0.1 * d))
+      warnings.push("Gợi ý phay rãnh thép tôi là ae = D và ap = 0,1D.");
+    if (work === "hardened" && type !== "slot" && (ae > 0.08 * d || ap > d))
+      warnings.push("Gợi ý phay thép tôi cho kiểu phay này là ae ≤ 0,08D và ap ≤ D.");
+    if (!positive(speed) || ![feed, q, power].every(Number.isFinite))
+      return { warnings: [...warnings, "Không tính được với kích thước đã nhập. Hãy kiểm tra lại thông số."] };
+    return {
+      result: {
+        speed,
+        feed,
+        vc: Math.PI * effectiveD * speed / 1e3,
+        fz,
+        effectiveD,
+        thinning,
+        ratio,
+        q,
+        power
+      },
+      warnings
+    };
+  }
+  function calculateDrill({
+    work,
+    tool,
+    max,
+    level,
+    d,
+    depth
+  }) {
+    if (![d, depth].every(positive))
+      return { warnings: ["Nhập đường kính mũi khoan D và chiều sâu lỗ H lớn hơn 0."] };
+    const material = workMaterials[work];
+    const baseSpeed = material.drill[tool];
+    if (!baseSpeed) return { warnings: ["Mũi khoan HSS không dùng được với thép tôi theo bảng số liệu."] };
+    const warnings = toolWarnings(work, tool);
+    const ratio = depth / d;
+    const depthFactor = ratio > 8 ? 0.65 : ratio > 5 ? 0.8 : ratio > 3 ? 0.9 : 1;
+    const speed = spindle(baseSpeed * depthFactor * speedFactor(level), d, max, warnings);
+    const f = material.kfr * Math.min(d, 20) * level * (tool < 2 ? 0.9 : 1);
+    const feed = speed * f;
+    const peck = ratio > 5 ? 0.5 * d : ratio > 3 ? d : 0;
+    const time = (depth + 0.3 * d) / feed * 60;
+    if (ratio > 5) warnings.push("H/D > 5. Kiểm tra khả năng thoát phoi khi khoan lỗ sâu.");
+    if (!positive(speed) || ![feed, time].every(Number.isFinite))
+      return { warnings: [...warnings, "Không tính được với kích thước đã nhập. Hãy kiểm tra lại thông số."] };
+    return { result: { speed, feed, vc: Math.PI * d * speed / 1e3, f, ratio, peck, time }, warnings };
+  }
+  function calculateTap({
+    work,
+    max,
+    level,
+    system,
+    thread,
+    hole,
+    material,
+    type
+  }) {
+    if (type === "form" && (system === "NPT" || ["castIron", "hardened", "plastic"].includes(work)))
+      return { warnings: ["Không dùng taro nén với gang, thép tôi, nhựa hoặc ren NPT."] };
+    if (work === "hardened" && material !== "carbide")
+      return { warnings: ["Thép tôi bắt buộc dùng taro Carbide."] };
+    const warnings = [];
+    const { diameter, pitch } = thread;
+    const targetVc = workMaterials[work].tap * tapMaterials[material].vc * (type === "form" ? 1.3 : 1) * (system === "NPT" ? 0.6 : 1) * speedFactor(level);
+    const speed = spindle(targetVc, diameter, Math.min(3e3, max), warnings);
+    const feed = speed * pitch;
+    const pilot = type === "form" ? diameter - (system === "G" ? 0.405 : 0.45) * pitch : thread.pilot ?? diameter - pitch;
+    if (hole === "blind" && type === "point")
+      warnings.push("Mũi súng đẩy phoi về phía trước, không phù hợp với lỗ tịt. Chọn taro rãnh xoắn.");
+    if (hole === "through" && type === "spiral")
+      warnings.push("Lỗ thông ưu tiên taro mũi súng để đẩy phoi qua lỗ.");
+    if (hole === "blind" && type === "straight" && !["castIron", "copper", "hardened", "plastic"].includes(work))
+      warnings.push("Taro rãnh thẳng khó thoát phoi dài trong lỗ tịt.");
+    if (!positive(speed))
+      return { warnings: [...warnings, "Tốc độ trục chính tính được nhỏ hơn 1 vòng/phút."] };
+    return { result: { speed, feed, vc: Math.PI * diameter * speed / 1e3, pitch, pilot }, warnings };
+  }
+  const calculatorMarkup = `
+  <div class="tabs" role="tablist" aria-label="Phương pháp gia công">
+    <button type="button" id="tab-mill" role="tab" aria-controls="parameters" aria-selected="true" data-mode="mill">Phay</button>
+    <button type="button" id="tab-drill" role="tab" aria-controls="parameters" aria-selected="false" tabindex="-1" data-mode="drill">Khoan</button>
+    <button type="button" id="tab-tap" role="tab" aria-controls="parameters" aria-selected="false" tabindex="-1" data-mode="tap">Taro</button>
+  </div>
+  <div class="workspace">
+    <section class="panel" id="parameters" role="tabpanel" aria-labelledby="tab-mill">
+      <h2>Thông số đầu vào</h2>
+      <form class="parameter-form">
+        <div class="fields">
+          <label class="wide">Vật liệu phôi<select id="work"></select></label>
+          <label class="wide" data-modes="mill drill">Vật liệu dao<select id="tool"></select></label>
+          <label>Hệ đơn vị
+            <select id="unit"><option value="mm">mm</option><option value="inch">inch</option></select>
+          </label>
+          <label>Tốc độ tối đa (v/ph)
+            <input id="max" type="number" min="1" step="1" value="8000" inputmode="numeric">
+          </label>
+          <div class="wide level">
+            <label for="level">Mức cắt m</label>
+            <output for="level" id="level-value">90%</output>
+            <input id="level" type="range" min="50" max="120" value="90" step="1">
+            <div class="level-ends"><span>50%</span><span>120%</span></div>
+          </div>
+        </div>
+        <fieldset data-modes="mill">
+          <legend>Thông số phay</legend>
+          <div class="fields">
+            <label>Đường kính dao D (<span data-unit>mm</span>)<input id="d" type="number" min="0" step="any" inputmode="decimal"></label>
+            <label>Số me z
+              <select id="teeth">
+                <option>1</option><option>2</option><option>3</option>
+                <option selected>4</option><option>5</option><option>6</option>
+              </select>
+            </label>
+            <label class="wide">Kiểu phay<select id="mill-type"></select></label>
+            <label>Chiều rộng ae (<span data-unit>mm</span>)<input id="ae" type="number" min="0" step="any" inputmode="decimal"></label>
+            <label>Chiều sâu ap (<span data-unit>mm</span>)<input id="ap" type="number" min="0" step="any" inputmode="decimal"></label>
+            <label class="wide">Chiều dài dao thò ra L (<span data-unit>mm</span>)<input id="length" type="number" min="0" step="any" inputmode="decimal"></label>
+          </div>
+          <button id="suggest" class="secondary" type="button">Điền gợi ý ae, ap</button>
+        </fieldset>
+        <fieldset data-modes="drill" hidden>
+          <legend>Thông số khoan</legend>
+          <div class="fields">
+            <label>Đường kính mũi khoan D (<span data-unit>mm</span>)<input id="drill-d" type="number" min="0" step="any" inputmode="decimal"></label>
+            <label>Chiều sâu lỗ H (<span data-unit>mm</span>)<input id="depth" type="number" min="0" step="any" inputmode="decimal"></label>
+          </div>
+        </fieldset>
+        <fieldset data-modes="tap" hidden>
+          <legend>Thông số taro</legend>
+          <div class="fields">
+            <label>Hệ ren<select id="system"></select></label>
+            <label>Cỡ ren<select id="thread"></select></label>
+            <label>Loại lỗ<select id="hole"><option value="through">Lỗ thông</option><option value="blind">Lỗ tịt</option></select></label>
+            <label>Vật liệu taro<select id="tap-material"></select></label>
+            <label class="wide">Kiểu taro<select id="tap-type"></select></label>
+          </div>
+        </fieldset>
+      </form>
+    </section>
+
+    <section class="panel result-panel" aria-labelledby="result-heading">
+      <h2 id="result-heading">Kết quả</h2>
+      <div class="readouts" role="status" aria-atomic="true">
+        <div class="readout">
+          <span class="readout-label">Tốc độ trục chính <b>S</b></span>
+          <strong id="speed">—</strong>
+          <span>vòng/phút</span>
+        </div>
+        <div class="readout">
+          <span class="readout-label">Tốc độ chạy dao <b>F</b></span>
+          <strong id="feed">—</strong>
+          <span id="feed-unit">mm/ph</span>
+        </div>
+      </div>
+      <dl class="details" id="details"></dl>
+      <div class="sample" id="sample" hidden>
+        <h3>G-code mẫu</h3>
+        <pre id="code"></pre>
+        <p id="code-note" hidden>Điền tọa độ còn trống theo bản vẽ và cách gá đặt.</p>
+      </div>
+      <div class="warnings" aria-live="polite">
+        <h3>Cảnh báo</h3>
+        <ul id="warnings"></ul>
+      </div>
+      <button type="button" class="primary" id="copy">Chép kết quả</button>
+      <p class="copy-status" id="copy-status" role="status" hidden></p>
+      <label id="copy-fallback" hidden>Nội dung để sao chép
+        <textarea id="copy-text" rows="5" readonly></textarea>
+      </label>
+    </section>
+  </div>
+  <p class="footer-note">Số liệu là giá trị khởi đầu tham khảo, ưu tiên catalog của hãng dao.</p>
+`;
+  const styles = ":host {\n  display: block;\n  container-type: inline-size;\n  min-width: 0;\n  color: var(--text, #162334);\n  font-family: inherit;\n  font-size: 1rem;\n  line-height: 1.5;\n}\n\n* {\n  box-sizing: border-box;\n}\n[hidden] {\n  display: none !important;\n}\nbutton,\nselect,\ninput,\ntextarea {\n  font: inherit;\n}\n\n.tabs {\n  display: grid;\n  grid-template-columns: repeat(3, minmax(0, 1fr));\n  gap: 0.25rem;\n  width: min(100%, 24rem);\n  margin-bottom: 1rem;\n  padding: 0.25rem;\n  border: 1px solid var(--border, #dce4ec);\n  border-radius: 11px;\n  background: var(--surface, #fff);\n}\n\nbutton {\n  min-height: 2.65rem;\n  border: 1px solid transparent;\n  border-radius: 8px;\n  padding: 0.45rem 0.8rem;\n  cursor: pointer;\n  font-size: 0.875rem;\n  font-weight: 700;\n}\n\nbutton:disabled {\n  opacity: 0.55;\n  cursor: not-allowed;\n}\nbutton:focus-visible,\ninput:focus-visible,\nselect:focus-visible,\ntextarea:focus-visible {\n  outline: 2px solid var(--focus, #0e766e);\n  outline-offset: 2px;\n}\n\n.tabs button {\n  background: transparent;\n  color: var(--muted, #506174);\n}\n\n.tabs button:hover,\n.secondary:hover {\n  background: var(--surface-alt, #f7f9fc);\n}\n.tabs button[aria-selected='true'],\n.primary {\n  background: var(--primary, #0e766e);\n  color: #fff;\n}\n\n.primary:hover:not(:disabled) {\n  background: var(--primary-dark, #095a54);\n}\n\n.workspace {\n  display: grid;\n  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);\n  gap: 1rem;\n  align-items: start;\n}\n\n.panel {\n  min-width: 0;\n  padding: clamp(0.9rem, 2.2cqw, 1.4rem);\n  border: 1px solid var(--border, #dce4ec);\n  border-radius: 13px;\n  background: var(--surface, #fff);\n  box-shadow: 0 1px 3px #16233409;\n}\n\nh2,\nh3 {\n  margin: 0;\n  line-height: 1.35;\n}\n\nh2 {\n  margin-bottom: 1rem;\n  font-size: 1.16rem;\n}\nh3 {\n  font-size: 0.9rem;\n}\n\n.fields {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 0.85rem;\n}\n\n.wide {\n  grid-column: 1 / -1;\n}\n\nlabel,\n.level {\n  display: block;\n  min-width: 0;\n  font-size: 0.85rem;\n  font-weight: 650;\n}\n\nselect,\ninput:not([type='range']),\ntextarea {\n  display: block;\n  width: 100%;\n  min-width: 0;\n  min-height: 2.65rem;\n  margin-top: 0.32rem;\n  padding: 0.45rem 0.65rem;\n  border: 1px solid var(--border-control, #bccbda);\n  border-radius: 8px;\n  background: var(--surface, #fff);\n  color: var(--text, #162334);\n  font-size: 1rem;\n  font-weight: 400;\n}\n\n.level {\n  display: grid;\n  grid-template-columns: 1fr auto;\n  gap: 0.45rem;\n  padding: 0.7rem 0.8rem;\n  border: 1px solid var(--border, #dce4ec);\n  border-radius: 9px;\n  background: var(--surface-alt, #f7f9fc);\n}\n\n.level output {\n  color: var(--primary-dark, #095a54);\n  font-variant-numeric: tabular-nums;\n}\n\n.level input,\n.level-ends {\n  grid-column: 1 / -1;\n  width: 100%;\n  margin: 0;\n}\n\n.level input {\n  accent-color: var(--primary, #0e766e);\n}\n.level-ends {\n  display: flex;\n  justify-content: space-between;\n  color: var(--muted, #506174);\n  font-size: 0.76rem;\n}\n\nfieldset {\n  min-width: 0;\n  margin: 1.1rem 0 0;\n  padding: 0.75rem 0 0;\n  border: 0;\n  border-top: 1px solid var(--border, #dce4ec);\n}\n\nlegend {\n  padding: 0 0.6rem 0 0;\n  font-weight: 700;\n  font-size: 0.94rem;\n}\n\n.secondary {\n  margin-top: 0.85rem;\n  border-color: var(--border-control, #bccbda);\n  background: var(--surface, #fff);\n  color: var(--primary-dark, #095a54);\n}\n\n.readouts {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 0.65rem;\n}\n\n.readout {\n  display: grid;\n  align-content: start;\n  gap: 0.2rem;\n  min-width: 0;\n  padding: 0.75rem 0.9rem;\n  border: 1px solid #bfded9;\n  border-radius: 10px;\n  background: var(--primary-soft, #e1f3f0);\n  color: var(--primary-dark, #095a54);\n  font-size: 0.8rem;\n}\n\n.readout-label {\n  font-weight: 650;\n}\n.readout strong {\n  font-size: clamp(1.45rem, 4.2cqw, 2.55rem);\n  font-variant-numeric: tabular-nums;\n  line-height: 1.15;\n  letter-spacing: -0.035em;\n  overflow-wrap: anywhere;\n}\n\n.details {\n  display: grid;\n  gap: 0;\n  margin: 0.7rem 0;\n}\n\n.details div {\n  display: flex;\n  justify-content: space-between;\n  gap: 0.65rem;\n  padding: 0.52rem 0;\n  border-bottom: 1px solid var(--border, #dce4ec);\n  font-size: 0.87rem;\n}\n\n.details dt {\n  color: var(--muted, #506174);\n}\n.details dd {\n  margin: 0;\n  text-align: right;\n  font-weight: 650;\n  overflow-wrap: anywhere;\n}\n.sample {\n  margin-block: 0.9rem;\n}\n.sample p {\n  margin: 0;\n  color: var(--muted, #506174);\n  font-size: 0.8rem;\n}\n\npre {\n  margin: 0.38rem 0;\n  padding: 0.7rem 0.8rem;\n  overflow-x: auto;\n  border-radius: 8px;\n  background: #15283b;\n  color: #e1f3f0;\n  font:\n    0.81rem/1.55 'Cascadia Mono',\n    Consolas,\n    monospace;\n}\n\n.warnings {\n  margin: 0.9rem 0;\n  padding: 0.65rem 0.8rem;\n  border: 1px solid #eed9a0;\n  border-radius: 9px;\n  background: #fff7dd;\n  color: #67450f;\n  font-size: 0.835rem;\n}\n\n.warnings ul {\n  margin: 0.32rem 0 0;\n  padding-left: 1.1rem;\n}\n.warnings li + li {\n  margin-top: 0.2rem;\n}\n.primary {\n  width: 100%;\n}\n.copy-status,\n.footer-note {\n  color: var(--muted, #506174);\n  font-size: 0.85rem;\n}\n.copy-status {\n  margin: 0.5rem 0;\n}\n.footer-note {\n  margin: 1rem 0 0;\n}\n\n@container (max-width: 750px) {\n  .workspace {\n    grid-template-columns: minmax(0, 1fr);\n  }\n  .readout strong {\n    font-size: clamp(1.5rem, 6cqw, 2.55rem);\n  }\n}\n\n@container (max-width: 420px) {\n  .fields {\n    grid-template-columns: minmax(0, 1fr);\n  }\n  .readout {\n    padding-inline: 0.65rem;\n  }\n}\n";
+  const modes = { mill: "Phay", drill: "Khoan", tap: "Taro" };
+  const format = (value, digits = 0) => value.toLocaleString("vi-VN", { maximumFractionDigits: digits });
+  const codeNumber = (value, digits = 5) => Number(value.toFixed(digits)).toString();
+  function setOptions(field, choices, value) {
+    field.replaceChildren(...choices.map(([key, label]) => new Option(label, key)));
+    field.value = value;
+  }
+  const namedOptions = (items) => Object.entries(items).map(([id, item]) => [id, item.name]);
+  class CncCuttingCalculator extends HTMLElement {
+    constructor() {
+      super();
+      __publicField(this, "root", this.attachShadow({ mode: "open" }));
+      __publicField(this, "dimensions", {
+        d: 10,
+        ...suggestedDepths(10, "side", "carbon"),
+        length: 30,
+        "drill-d": 8,
+        depth: 25
+      });
+      __publicField(this, "mode", "mill");
+      __publicField(this, "unit", "mm");
+      __publicField(this, "copyText", "");
+      const stylesheet = document.createElement("style");
+      stylesheet.textContent = styles;
+      const template = document.createElement("template");
+      template.innerHTML = calculatorMarkup;
+      this.root.append(stylesheet, template.content.cloneNode(true));
+      this.setup();
+    }
+    control(id) {
+      return this.root.getElementById(id);
+    }
+    value(id) {
+      return this.control(id).value;
+    }
+    setup() {
+      const select = (id) => this.control(id);
+      setOptions(select("work"), namedOptions(workMaterials), "carbon");
+      setOptions(
+        select("tool"),
+        toolMaterials.map((name, index) => [String(index), name]),
+        "3"
+      );
+      setOptions(select("mill-type"), namedOptions(millTypes), "side");
+      setOptions(select("system"), namedOptions(threads), "M");
+      setOptions(select("tap-material"), namedOptions(tapMaterials), "pm");
+      setOptions(select("tap-type"), Object.entries(tapTypes), "point");
+      this.fillThreadSizes();
+      this.paintDimensions();
+      const form = this.root.querySelector("form");
+      form.addEventListener("submit", (event) => event.preventDefault());
+      form.addEventListener("input", (event) => {
+        if (event.target instanceof HTMLInputElement) this.updateInput(event.target);
+      });
+      form.addEventListener("change", (event) => {
+        if (event.target instanceof HTMLSelectElement) this.updateInput(event.target);
+      });
+      const tabs = Array.from(this.root.querySelectorAll("[data-mode]"));
+      tabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => this.switchMode(tab.dataset.mode));
+        tab.addEventListener("keydown", (event) => {
+          const target = {
+            ArrowLeft: (index + tabs.length - 1) % tabs.length,
+            ArrowRight: (index + 1) % tabs.length,
+            Home: 0,
+            End: tabs.length - 1
+          };
+          const next = target[event.key];
+          if (next === void 0) return;
+          event.preventDefault();
+          this.switchMode(tabs[next].dataset.mode);
+          tabs[next].focus();
+        });
+      });
+      this.control("suggest").addEventListener("click", () => {
+        const d = this.dimensions.d;
+        if (Number.isFinite(d) && d > 0) {
+          const result = suggestedDepths(
+            d,
+            this.value("mill-type"),
+            this.value("work")
+          );
+          Object.assign(this.dimensions, result);
+          this.paintDimensions();
+        }
+        this.render();
+      });
+      this.control("copy").addEventListener("click", () => void this.copy());
+      this.render();
+    }
+    fillThreadSizes() {
+      const system = this.value("system");
+      const options = threads[system].sizes.map((thread, i) => [String(i), thread.label]);
+      setOptions(this.control("thread"), options, system === "M" ? "4" : "0");
+    }
+    switchMode(mode) {
+      var _a;
+      this.mode = mode;
+      for (const tab of this.root.querySelectorAll("[data-mode]")) {
+        const active = tab.dataset.mode === mode;
+        tab.setAttribute("aria-selected", String(active));
+        tab.tabIndex = active ? 0 : -1;
+      }
+      this.control("parameters").setAttribute("aria-labelledby", "tab-" + mode);
+      for (const section of this.root.querySelectorAll("[data-modes]")) {
+        section.hidden = !((_a = section.dataset.modes) == null ? void 0 : _a.split(" ").includes(mode));
+      }
+      this.render();
+    }
+    get scale() {
+      return this.unit === "inch" ? INCH : 1;
+    }
+    paintDimensions() {
+      for (const [id, mm] of Object.entries(this.dimensions)) {
+        const converted = Number((mm / this.scale).toPrecision(13));
+        this.control(id).value = Number.isFinite(converted) ? String(converted) : "";
+      }
+      for (const label of this.root.querySelectorAll("[data-unit]")) label.textContent = this.unit;
+    }
+    updateInput(field) {
+      if (Object.hasOwn(this.dimensions, field.id) && field instanceof HTMLInputElement) {
+        this.dimensions[field.id] = field.valueAsNumber * this.scale;
+      } else if (field.id === "unit") {
+        this.unit = field.value;
+        this.paintDimensions();
+      } else if (field.id === "system") {
+        this.fillThreadSizes();
+      } else if (field.id === "hole") {
+        this.control("tap-type").value = field.value === "blind" ? "spiral" : "point";
+      }
+      this.render();
+    }
+    length(mm, digits = 3) {
+      return format(mm / this.scale, this.unit === "inch" ? digits + 2 : digits) + " " + this.unit;
+    }
+    vc(value) {
+      return this.unit === "inch" ? format(value / 0.3048, 2) + " SFM" : format(value, 2) + " m/ph";
+    }
+    view() {
+      const max = Number(this.value("max"));
+      if (!Number.isSafeInteger(max) || max < 1)
+        return { warnings: ["Nhập tốc độ tối đa là số nguyên dương."] };
+      const work = this.value("work");
+      const common = { work, max, level: Number(this.value("level")) / 100 };
+      const tool = Number(this.value("tool"));
+      const unitsCode = this.unit === "inch" ? "G20 G94" : "G21 G94";
+      if (this.mode === "mill") {
+        const { d, ae, ap, length } = this.dimensions;
+        const teeth = Number(this.value("teeth"));
+        const type2 = this.value("mill-type");
+        const { result: result2, warnings: warnings2 } = calculateMill({ ...common, tool, d, ae, ap, length, teeth, type: type2 });
+        if (!result2) return { warnings: warnings2 };
+        const { speed: speed2, feed: feed2, vc: vc2, fz, q, power, effectiveD, thinning, ratio } = result2;
+        const rows = [
+          ["Tốc độ cắt Vc thực", this.vc(vc2)],
+          ["Lượng chạy dao fz", this.length(fz, 4) + "/me"],
+          ["Thể tích phoi Q", format(q, 2) + " cm³/ph"],
+          ["Công suất ước tính", format(power, 3) + " kW"],
+          ["Tỷ lệ dao thò L/D", format(ratio, 2)]
+        ];
+        if (effectiveD < d) rows.push(["Đường kính cắt De", this.length(effectiveD)]);
+        if (thinning > 1) rows.push(["Hệ số bù mỏng phoi", "×" + format(thinning, 3)]);
+        return {
+          speed: speed2,
+          feed: feed2,
+          rows,
+          warnings: warnings2,
+          code: `${unitsCode}
+S${speed2} M03
+G01 F${codeNumber(feed2 / this.scale)}`,
+          context: `${millTypes[type2].name} · D ${this.length(d)} · z = ${teeth}
+ae = ${this.length(ae)} · ap = ${this.length(ap)} · L = ${this.length(length)}`
+        };
+      }
+      if (this.mode === "drill") {
+        const { "drill-d": d, depth } = this.dimensions;
+        const { result: result2, warnings: warnings2 } = calculateDrill({ ...common, tool, d, depth });
+        if (!result2) return { warnings: warnings2 };
+        const { speed: speed2, feed: feed2, vc: vc2, f, ratio, peck, time } = result2;
+        const cycle = peck ? "G83" : "G81";
+        const q = peck ? " Q" + codeNumber(peck / this.scale) : "";
+        return {
+          speed: speed2,
+          feed: feed2,
+          warnings: warnings2,
+          rows: [
+            ["Tốc độ cắt Vc thực", this.vc(vc2)],
+            ["Lượng chạy dao f", this.length(f, 4) + "/vòng"],
+            ["Tỷ lệ sâu H/D", format(ratio, 2)],
+            ["Khoan nhấp Q", peck ? this.length(peck) : "Không cần"],
+            ["Chu trình", cycle],
+            ["Thời gian một lỗ", format(time, 2) + " giây"]
+          ],
+          code: `${unitsCode}
+S${speed2} M03
+${cycle} Z-${codeNumber(depth / this.scale)} R__${q} F${codeNumber(feed2 / this.scale)}
+G80`,
+          context: `Khoan D ${this.length(d)} · H = ${this.length(depth)}`
+        };
+      }
+      const system = this.value("system");
+      const thread = threads[system].sizes[Number(this.value("thread"))];
+      const hole = this.value("hole");
+      const type = this.value("tap-type");
+      const material = this.value("tap-material");
+      const { result, warnings } = calculateTap({ ...common, system, thread, hole, type, material });
+      if (!result) return { warnings };
+      const { speed, feed, vc, pitch, pilot } = result;
+      return {
+        speed,
+        feed,
+        warnings,
+        rows: [
+          ["Tốc độ cắt Vc thực", this.vc(vc)],
+          ["Bước ren P", this.length(pitch)],
+          ["Đường kính lỗ mồi", "Ø " + this.length(pilot, 4)],
+          ["Chu trình", "G84"]
+        ],
+        code: `${unitsCode}
+S${speed}
+G84 Z-__ R__ F${codeNumber(feed / this.scale, 6)}
+G80`,
+        context: `${thread.label} · ${tapTypes[type]} · ${hole === "blind" ? "Lỗ tịt" : "Lỗ thông"}`
+      };
+    }
+    render() {
+      const { speed, feed, context, rows = [], code = "", warnings } = this.view();
+      const feedUnit = this.unit + "/ph";
+      const displayedSpeed = speed === void 0 ? "—" : format(speed);
+      const displayedFeed = feed === void 0 ? "—" : format(feed / this.scale, this.unit === "inch" ? 5 : this.mode === "tap" ? 1 : 0);
+      this.control("level-value").textContent = this.value("level") + "%";
+      this.control("speed").textContent = displayedSpeed;
+      this.control("feed").textContent = displayedFeed;
+      this.control("feed-unit").textContent = feedUnit;
+      this.control("details").replaceChildren(
+        ...rows.map(([name, value]) => {
+          const group = document.createElement("div");
+          const dt = document.createElement("dt");
+          const dd = document.createElement("dd");
+          dt.textContent = name;
+          dd.textContent = value;
+          group.append(dt, dd);
+          return group;
+        })
+      );
+      this.control("code").textContent = code;
+      this.control("sample").hidden = !code;
+      this.control("code-note").hidden = !code.includes("__");
+      this.control("warnings").replaceChildren(
+        ...(warnings.length ? warnings : ["Không có cảnh báo cho thông số đã nhập."]).map((warning) => {
+          const item = document.createElement("li");
+          item.textContent = warning;
+          return item;
+        })
+      );
+      this.control("copy").disabled = speed === void 0;
+      this.control("copy-status").hidden = true;
+      this.control("copy-fallback").hidden = true;
+      const tooling = this.mode === "tap" ? tapMaterials[this.value("tap-material")].name : toolMaterials[Number(this.value("tool"))];
+      this.copyText = speed === void 0 ? "" : [
+        `Máy tính tốc độ cắt CNC · ${modes[this.mode]}`,
+        context,
+        "Phôi: " + workMaterials[this.value("work")].name,
+        "Dao: " + tooling,
+        "Mức cắt: " + this.value("level") + "%",
+        `S = ${displayedSpeed} vòng/phút`,
+        `F = ${displayedFeed} ${feedUnit}`,
+        ...rows.map(([name, value]) => `${name}: ${value}`),
+        ...warnings.map((warning) => "Cảnh báo: " + warning),
+        code && "\nG-code mẫu\n" + code
+      ].filter(Boolean).join("\n");
+    }
+    async copy() {
+      const text = this.copyText;
+      if (!text) return;
+      const status = this.control("copy-status");
+      try {
+        await navigator.clipboard.writeText(text);
+        if (this.copyText !== text) return;
+        status.textContent = "Đã chép kết quả.";
+      } catch {
+        if (this.copyText !== text) return;
+        const field = this.control("copy-text");
+        this.control("copy-fallback").hidden = false;
+        field.value = text;
+        field.focus();
+        field.select();
+        status.textContent = "Nội dung đã được chọn. Nhấn Ctrl+C hoặc dùng lệnh sao chép.";
+      }
+      status.hidden = false;
+    }
+  }
+  if (!customElements.get("cnc-cutting-calculator")) {
+    customElements.define("cnc-cutting-calculator", CncCuttingCalculator);
+  }
+})();
+
+  </script>
+</body>
+</html>

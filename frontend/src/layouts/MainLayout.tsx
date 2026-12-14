@@ -16,7 +16,7 @@ import {
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
-  Search,
+  Calculator,
   Settings,
   UserRound,
   Users,
@@ -46,7 +46,7 @@ const groups: { title: string; items: NavItem[] }[] = [
     title: 'Dao cụ & vật tư',
     items: [
       { to: '/tools', name: 'Danh mục dao cụ', icon: Wrench },
-      { to: '/cutting-parameters', name: 'Chế độ cắt', icon: Search },
+      { to: '/cutting-parameters', name: 'Máy tính tốc độ cắt CNC', icon: Calculator },
       { to: '/inventory', name: 'Kho dao', icon: Boxes },
     ],
   },
